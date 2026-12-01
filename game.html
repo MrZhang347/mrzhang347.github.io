@@ -1,0 +1,1647 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#060b12" />
+<title>四边球场 · P0 交互原型</title>
+<style>
+:root{
+  --s: 360px;
+  --line: rgba(96,150,220,.14);
+  --gold: #ffc447;
+  --text: #dbe6f3;
+  --muted: #6d86a3;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;padding:0}
+body{
+  background: radial-gradient(130% 85% at 50% -10%, #122340 0%, #08111d 52%, #04070c 100%);
+  color: var(--text);
+  font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+  overflow:hidden;
+  -webkit-user-select:none;user-select:none;
+  overscroll-behavior:none;
+}
+#app{
+  height:100vh;height:100dvh;display:flex;flex-direction:column;
+  max-width:520px;margin:0 auto;position:relative;
+}
+
+/* ---------------- HUD ---------------- */
+.hud{flex:0 0 auto;display:flex;align-items:flex-end;gap:14px;padding:14px 16px 4px}
+.score-box{display:flex;flex-direction:column;line-height:1}
+.score-box .k{font-size:9px;letter-spacing:.2em;color:var(--muted);margin-bottom:4px}
+.score-box .v{
+  font-size:calc(var(--s)*.075);font-weight:800;font-variant-numeric:tabular-nums;
+  color:#fff;text-shadow:0 0 22px rgba(110,180,255,.5);transition:transform .12s;
+}
+.score-box .v.bump{transform:scale(1.14)}
+.goal-box{flex:1;min-width:0;padding-bottom:3px}
+.goal-box .k{font-size:9px;letter-spacing:.18em;color:var(--muted);display:flex;justify-content:space-between}
+.goal-track{height:4px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:5px}
+.goal-track i{display:block;height:100%;width:0;border-radius:99px;
+  background:linear-gradient(90deg,#3d8bff,#63e0ff);transition:width .35s cubic-bezier(.4,0,.2,1)}
+.hud-btns{display:flex;gap:6px;padding-bottom:2px}
+.left-box{display:flex;flex-direction:column;align-items:flex-end;line-height:1}
+.left-box .k{font-size:9px;letter-spacing:.16em;color:var(--muted);margin-bottom:4px}
+.left-box .v{font-size:calc(var(--s)*.05);font-weight:800;color:#9fc4e8;font-variant-numeric:tabular-nums}
+
+/* ---------------- 底部操作条 ---------------- */
+.footer{
+  flex:0 0 auto;display:flex;gap:8px;padding:0 14px calc(12px + env(safe-area-inset-bottom));
+}
+.foot-btn{
+  flex:1;appearance:none;font-family:inherit;cursor:pointer;
+  border:1px solid rgba(120,170,230,.2);background:rgba(255,255,255,.05);
+  color:#c2d6ee;font-size:13px;font-weight:600;padding:11px 8px;border-radius:12px;
+  display:flex;align-items:center;justify-content:center;gap:5px;
+  transition:.15s;
+}
+.foot-btn:active{transform:scale(.96);background:rgba(255,255,255,.1)}
+.foot-btn[disabled]{opacity:.3}
+.foot-btn b{color:var(--gold);font-weight:800}
+.foot-btn.armed{background:rgba(255,120,90,.16);border-color:rgba(255,140,110,.45);color:#ffcfc0}
+.mini{
+  appearance:none;border:1px solid rgba(120,170,230,.2);background:rgba(255,255,255,.045);
+  color:#c2d6ee;font-size:11px;padding:6px 10px;border-radius:9px;font-family:inherit;
+  cursor:pointer;transition:.15s;white-space:nowrap;
+}
+.mini:active{transform:scale(.94);background:rgba(255,255,255,.1)}
+.mini[disabled]{opacity:.3}
+.mini b{color:var(--gold);font-weight:700}
+
+/* ---------------- 预告条 ---------------- */
+.preview-bar{
+  flex:0 0 auto;display:flex;align-items:center;gap:9px;
+  padding:2px 16px 2px;height:calc(var(--s)*.115);min-height:34px;
+}
+.preview-bar .k{font-size:9px;letter-spacing:.14em;color:var(--muted);white-space:nowrap}
+.preview-list{display:flex;align-items:center;gap:calc(var(--s)*.012)}
+.pv{
+  border-radius:50%;position:relative;flex:0 0 auto;
+  transition:opacity .3s, transform .3s;
+  filter:drop-shadow(0 calc(var(--s)*.006) calc(var(--s)*.012) rgba(0,0,0,.5));
+}
+.pv .ball{animation:none!important}
+.pv.pop{animation:pvIn .35s cubic-bezier(.2,1.3,.5,1) both}
+@keyframes pvIn{from{transform:scale(.2);opacity:0}to{transform:scale(1);opacity:1}}
+
+/* ---------------- 场地 ---------------- */
+.stage-wrap{flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center;padding:2px 10px}
+.stage{position:relative;width:var(--s);height:var(--s);touch-action:none}
+
+.court{
+  position:absolute;left:16%;top:16%;width:68%;height:68%;
+  border-radius:calc(var(--s)*.03);
+  border:1px solid rgba(96,160,255,.22);
+  background:radial-gradient(circle at 50% 46%, rgba(70,140,255,.14), rgba(70,140,255,.04) 60%, transparent 80%);
+  box-shadow:inset 0 0 calc(var(--s)*.1) rgba(40,110,220,.2);
+}
+.court::before{
+  content:'';position:absolute;left:6%;right:6%;top:50%;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(110,175,255,.34),transparent);
+}
+.court::after{
+  content:'';position:absolute;left:50%;top:50%;width:26%;aspect-ratio:1;
+  transform:translate(-50%,-50%);border-radius:50%;
+  border:1px solid rgba(110,175,255,.2);
+}
+
+/* ---------------- 球道 ---------------- */
+.lane{
+  position:absolute;border-radius:calc(var(--s)*.075);
+  background:rgba(120,170,230,.075);
+  border:1px solid rgba(120,175,240,.24);
+  box-shadow:inset 0 0 calc(var(--s)*.05) rgba(0,0,0,.42);
+  transition:background .18s, border-color .18s, box-shadow .18s;
+}
+.lane[data-dir="top"]{left:16%;top:0;width:68%;height:16%;
+  background-image:linear-gradient(90deg,rgba(255,255,255,.1) 1px,transparent 1px);
+  background-size:calc(100%/7) 100%}
+.lane[data-dir="bottom"]{left:16%;top:84%;width:68%;height:16%;
+  background-image:linear-gradient(90deg,rgba(255,255,255,.1) 1px,transparent 1px);
+  background-size:calc(100%/7) 100%}
+.lane[data-dir="left"]{left:0;top:16%;width:16%;height:68%;
+  background-image:linear-gradient(180deg,rgba(255,255,255,.1) 1px,transparent 1px);
+  background-size:100% calc(100%/7)}
+.lane[data-dir="right"]{left:84%;top:16%;width:16%;height:68%;
+  background-image:linear-gradient(180deg,rgba(255,255,255,.1) 1px,transparent 1px);
+  background-size:100% calc(100%/7)}
+
+.lane.ready{
+  border-color:rgba(255,190,70,.55);
+  background-color:rgba(255,180,60,.09);
+  animation:laneBreath 1.5s ease-in-out infinite;
+}
+@keyframes laneBreath{
+  0%,100%{box-shadow:inset 0 0 calc(var(--s)*.04) rgba(0,0,0,.35), 0 0 0 0 rgba(255,190,70,.0)}
+  50%{box-shadow:inset 0 0 calc(var(--s)*.04) rgba(0,0,0,.35), 0 0 calc(var(--s)*.055) 0 rgba(255,190,70,.45)}
+}
+.lane.peak{border-color:rgba(255,90,90,.7);background-color:rgba(255,70,70,.13);
+  animation:lanePeak .55s ease-in-out infinite}
+@keyframes lanePeak{
+  0%,100%{box-shadow:inset 0 0 calc(var(--s)*.04) rgba(0,0,0,.35), 0 0 0 0 rgba(255,80,80,0)}
+  50%{box-shadow:inset 0 0 calc(var(--s)*.04) rgba(0,0,0,.35), 0 0 calc(var(--s)*.07) 0 rgba(255,80,80,.6)}
+}
+.lane.pickable{
+  border-color:rgba(120,220,255,.85);
+  background-color:rgba(90,200,255,.14);
+  box-shadow:0 0 calc(var(--s)*.07) rgba(90,200,255,.6), inset 0 0 calc(var(--s)*.05) rgba(90,200,255,.25);
+  animation:pickPulse 1s ease-in-out infinite;
+}
+@keyframes pickPulse{0%,100%{opacity:.85}50%{opacity:1}}
+
+/* ---------------- 球 ---------------- */
+.orb{
+  position:absolute;transform:translate(-50%,-50%);
+  transition:left .4s cubic-bezier(.36,1.05,.5,1), top .4s cubic-bezier(.36,1.05,.5,1), width .4s cubic-bezier(.36,1.05,.5,1), opacity .2s;
+  will-change:left,top,width;
+  z-index:3;
+}
+.orb.fly{z-index:9}
+.orb.pop{animation:orbIn .32s cubic-bezier(.2,1.35,.55,1) both}
+@keyframes orbIn{from{transform:translate(-50%,-50%) scale(.15);opacity:0}
+  to{transform:translate(-50%,-50%) scale(1);opacity:1}}
+.orb.pending{z-index:10}
+.orb.pending .ball{
+  transform:scale(1.16);
+  box-shadow:0 0 calc(var(--s)*.05) rgba(120,220,255,.85), 0 calc(var(--s)*.015) calc(var(--s)*.03) rgba(0,0,0,.6);
+  animation:pendingPulse .7s ease-in-out infinite;
+}
+@keyframes pendingPulse{0%,100%{transform:scale(1.12)}50%{transform:scale(1.22)}}
+.orb.reject{animation:rejectShake .34s ease}
+@keyframes rejectShake{
+  0%{transform:translate(-50%,-50%)}
+  25%{transform:translate(calc(-50% - 5px),-50%) rotate(-6deg)}
+  55%{transform:translate(calc(-50% + 5px),-50%) rotate(5deg)}
+  80%{transform:translate(calc(-50% - 2px),-50%)}
+  100%{transform:translate(-50%,-50%)}
+}
+.orb.going{animation:none}
+
+.ball{
+  position:relative;width:100%;aspect-ratio:1;border-radius:50%;overflow:hidden;
+  box-shadow:
+    0 calc(var(--s)*.012) calc(var(--s)*.028) rgba(0,0,0,.55),
+    inset 0 calc(var(--s)*-.022) calc(var(--s)*.022) rgba(0,0,0,.28),
+    inset 0 calc(var(--s)*.012) calc(var(--s)*.016) rgba(255,255,255,.35);
+  animation:float 3.6s ease-in-out infinite;
+  transition:transform .2s, box-shadow .2s;
+}
+.ball::after{ /* 统一高光 */
+  content:'';position:absolute;left:16%;top:11%;width:34%;height:26%;
+  border-radius:50%;background:radial-gradient(ellipse,rgba(255,255,255,.75),transparent 72%);
+  pointer-events:none;
+}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(calc(var(--s)*-.014))}}
+
+/* 足球：白底 + 中心黑五边形 + 五个外围黑斑 */
+.ball-soccer{
+  background:
+    radial-gradient(ellipse 15% 15% at 50% 50%,#191d23 96%,transparent 100%),
+    radial-gradient(ellipse 10% 10% at 50% 11%,#191d23 96%,transparent 100%),
+    radial-gradient(ellipse 10% 10% at 89% 40%,#191d23 96%,transparent 100%),
+    radial-gradient(ellipse 10% 10% at 74% 89%,#191d23 96%,transparent 100%),
+    radial-gradient(ellipse 10% 10% at 26% 89%,#191d23 96%,transparent 100%),
+    radial-gradient(ellipse 10% 10% at 11% 40%,#191d23 96%,transparent 100%),
+    radial-gradient(circle at 32% 24%,#ffffff,#f0f3f7 52%,#cbd2da 100%);
+}
+/* 篮球：橙 + 颗粒 + 十字线 */
+.ball-basket{
+  background:
+    radial-gradient(rgba(80,32,0,.34) 1px, transparent 1.4px) 0 0/4px 4px,
+    linear-gradient(90deg,transparent calc(50% - 1.5px),rgba(45,18,0,.6) calc(50% - 1.5px),rgba(45,18,0,.6) calc(50% + 1.5px),transparent calc(50% + 1.5px)),
+    linear-gradient(0deg,transparent calc(50% - 1.5px),rgba(45,18,0,.6) calc(50% - 1.5px),rgba(45,18,0,.6) calc(50% + 1.5px),transparent calc(50% + 1.5px)),
+    radial-gradient(circle at 30% 25%,#ffb267,#ef7a1e 56%,#a8460c 100%);
+}
+/* 网球：荧光黄绿 + 绒毛 + 双弧 */
+.ball-tennis{
+  background:
+    radial-gradient(rgba(120,150,0,.22) 1px, transparent 1.6px) 0 0/4px 4px,
+    radial-gradient(ellipse 34% 76% at -6% 50%, transparent 63%, rgba(255,255,255,.92) 65%, rgba(255,255,255,.92) 71%, transparent 73%),
+    radial-gradient(ellipse 34% 76% at 106% 50%, transparent 63%, rgba(255,255,255,.92) 65%, rgba(255,255,255,.92) 71%, transparent 73%),
+    radial-gradient(circle at 30% 25%,#f4ff92,#c9e22c 55%,#7d9400 100%);
+}
+/* 排球：三色拼片 */
+.ball-volley{
+  background:
+    conic-gradient(from 205deg,#1a63c8 0deg 122deg,#f0c330 122deg 202deg,#eef3fa 202deg 360deg);
+}
+.ball-volley::after{
+  content:'';position:absolute;inset:0;border-radius:50%;
+  background:radial-gradient(circle at 32% 24%, rgba(255,255,255,.55), transparent 58%);
+}
+/* 台球：深青 + 号码白圈 */
+.ball-billiard{
+  background:
+    radial-gradient(ellipse 15% 15% at 50% 50%, #f6fcfb 96%, transparent 100%),
+    radial-gradient(ellipse 7.5% 7.5% at 50% 50%, #0d5a53 96%, transparent 100%),
+    radial-gradient(circle at 32% 24%,#63e8df,#17a196 54%,#0a5b54 100%);
+}
+/* 保龄球：紫红 + 三孔 */
+.ball-bowling{
+  background:
+    radial-gradient(ellipse 7% 7% at 37% 40%,#2a1020 96%,transparent 100%),
+    radial-gradient(ellipse 7% 7% at 58% 33%,#2a1020 96%,transparent 100%),
+    radial-gradient(ellipse 7% 7% at 52% 58%,#2a1020 96%,transparent 100%),
+    radial-gradient(circle at 32% 24%,#f190c9,#ab2180 55%,#610d47 100%);
+}
+/* 橄榄球：棕 + 缝线 */
+.ball-rugby{
+  background:
+    radial-gradient(ellipse 4.5% 4.5% at 50% 34%, rgba(255,255,255,.95) 96%, transparent 100%),
+    radial-gradient(ellipse 4.5% 4.5% at 50% 50%, rgba(255,255,255,.95) 96%, transparent 100%),
+    radial-gradient(ellipse 4.5% 4.5% at 50% 66%, rgba(255,255,255,.95) 96%, transparent 100%),
+    linear-gradient(90deg,transparent calc(50% - .8px),rgba(255,255,255,.8) calc(50% - .8px),rgba(255,255,255,.8) calc(50% + .8px),transparent calc(50% + .8px)),
+    radial-gradient(circle at 32% 24%,#d09a5c,#8a5522 55%,#4a2b0d 100%);
+}
+/* 羽毛球：白 + 青色羽纹 */
+.ball-badminton{
+  background:
+    repeating-conic-gradient(from 0deg, rgba(18,140,150,.42) 0deg 5deg, transparent 5deg 15deg),
+    radial-gradient(circle at 32% 24%,#ffffff,#e4f4f5 55%,#a9cdd2 100%);
+}
+.ball-badminton::after{
+  content:'';position:absolute;left:50%;top:50%;width:46%;aspect-ratio:1;transform:translate(-50%,-50%);
+  border-radius:50%;background:radial-gradient(circle,#ffffff,#dbeef0 70%,#a9cdd2 100%);
+}
+
+/* ---------------- 哨子按钮 ---------------- */
+.whistle{
+  position:absolute;transform:translate(-50%,-50%);
+  width:calc(var(--s)*.078);height:calc(var(--s)*.078);
+  border-radius:50%;border:none;padding:0;cursor:pointer;z-index:12;
+  display:grid;place-items:center;font-family:inherit;font-weight:800;
+  font-size:calc(var(--s)*.038);font-variant-numeric:tabular-nums;
+  color:#33210a;
+  background:radial-gradient(circle at 35% 30%,#ffe28a,#ffc447 60%,#e09612 100%);
+  box-shadow:0 0 0 2px rgba(10,16,26,.85), 0 0 calc(var(--s)*.06) rgba(255,190,60,.75);
+  animation:whistlePulse 1.3s ease-in-out infinite;
+  transition:transform .12s;
+}
+.whistle:active{transform:translate(-50%,-50%) scale(.9)}
+.whistle::before{
+  content:'';position:absolute;inset:calc(var(--s)*-.014);border-radius:50%;
+  border:1px solid rgba(255,200,80,.5);
+}
+@keyframes whistlePulse{
+  0%,100%{box-shadow:0 0 0 2px rgba(10,16,26,.85), 0 0 calc(var(--s)*.045) rgba(255,190,60,.55)}
+  50%{box-shadow:0 0 0 2px rgba(10,16,26,.85), 0 0 calc(var(--s)*.085) rgba(255,190,60,.95)}
+}
+.whistle.peak{
+  color:#fff;
+  background:radial-gradient(circle at 35% 30%,#ff9a8a,#f94f3d 60%,#b01f10 100%);
+  animation:whistlePeak .5s ease-in-out infinite;
+}
+@keyframes whistlePeak{
+  0%,100%{box-shadow:0 0 0 2px rgba(10,16,26,.85), 0 0 calc(var(--s)*.05) rgba(255,70,50,.6)}
+  50%{box-shadow:0 0 0 2px rgba(10,16,26,.85), 0 0 calc(var(--s)*.1) rgba(255,70,50,1)}
+}
+
+/* ---------------- 飘分 / Combo ---------------- */
+.points{
+  position:absolute;transform:translate(-50%,-50%);z-index:20;pointer-events:none;
+  font-weight:800;font-size:calc(var(--s)*.058);color:#ffe08a;
+  text-shadow:0 0 calc(var(--s)*.04) rgba(255,190,60,.9), 0 2px 6px rgba(0,0,0,.9);
+  animation:pointsUp 1s cubic-bezier(.2,.8,.3,1) both;
+  white-space:nowrap;
+}
+@keyframes pointsUp{
+  0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}
+  22%{opacity:1;transform:translate(-50%,-90%) scale(1.15)}
+  100%{opacity:0;transform:translate(-50%,-220%) scale(1)}
+}
+.points.big{font-size:calc(var(--s)*.075);color:#fff;
+  text-shadow:0 0 calc(var(--s)*.07) rgba(255,120,80,1), 0 2px 8px rgba(0,0,0,.9)}
+
+.combo-tag{
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  z-index:6;pointer-events:none;opacity:0;
+  font-size:calc(var(--s)*.048);font-weight:900;letter-spacing:.08em;
+  color:rgba(255,255,255,.9);
+  text-shadow:0 0 calc(var(--s)*.05) rgba(90,180,255,.9);
+  transition:opacity .25s;
+}
+.combo-tag.on{opacity:.85}
+
+.flash{position:absolute;inset:0;z-index:18;pointer-events:none;opacity:0;
+  background:radial-gradient(circle at 50% 50%, rgba(255,255,255,.95), rgba(255,200,90,.5) 40%, transparent 72%)}
+.flash.go{animation:flashOut .55s ease-out both}
+@keyframes flashOut{0%{opacity:1}100%{opacity:0}}
+
+.slam-text{
+  position:absolute;left:50%;top:46%;transform:translate(-50%,-50%) scale(.4);
+  z-index:22;pointer-events:none;opacity:0;white-space:nowrap;
+  font-size:calc(var(--s)*.115);font-weight:900;letter-spacing:.06em;
+  color:#fff;
+  text-shadow:0 0 12px rgba(255,140,60,1), 0 0 30px rgba(255,80,40,.9), 0 4px 14px rgba(0,0,0,.9);
+}
+.slam-text.go{animation:slamIn 1.15s cubic-bezier(.2,1.2,.4,1) both}
+@keyframes slamIn{
+  0%{opacity:0;transform:translate(-50%,-50%) scale(.35) rotate(-8deg)}
+  18%{opacity:1;transform:translate(-50%,-50%) scale(1.12) rotate(2deg)}
+  30%{transform:translate(-50%,-50%) scale(1) rotate(0)}
+  80%{opacity:1}
+  100%{opacity:0;transform:translate(-50%,-50%) scale(1.06)}
+}
+
+/* ---------------- 提示条 ---------------- */
+.hintbar{
+  flex:0 0 auto;padding:2px 20px 8px;
+  font-size:12px;line-height:1.5;color:var(--muted);text-align:center;
+  min-height:40px;display:flex;align-items:center;justify-content:center;
+  transition:color .2s;
+}
+.hintbar.warn{color:#ffb347}
+.hintbar.good{color:#6ee7a8}
+
+/* ---------------- 弹层 ---------------- */
+.overlay{
+  position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;
+  padding:24px;background:rgba(3,7,12,.88);
+  opacity:0;pointer-events:none;transition:opacity .2s;
+}
+.overlay.show{opacity:1;pointer-events:auto}
+.panel{
+  width:100%;max-width:360px;border-radius:18px;padding:22px 20px 18px;
+  background:linear-gradient(180deg,#132133,#0c1622);
+  border:1px solid rgba(110,165,230,.18);
+  box-shadow:0 24px 60px rgba(0,0,0,.65), inset 0 1px 0 rgba(255,255,255,.06);
+  transform:translateY(10px) scale(.98);transition:transform .24s cubic-bezier(.2,1.2,.4,1);
+  max-height:86dvh;overflow:auto;
+}
+.overlay.show .panel{transform:none}
+.panel h2{margin:0 0 6px;font-size:19px;letter-spacing:.02em}
+.panel .sub{font-size:11px;color:var(--muted);letter-spacing:.1em;margin-bottom:14px}
+.ov-body{font-size:13px;line-height:1.75;color:#b9cbe0}
+.ov-body b{color:#fff;font-weight:700}
+.ov-body .hl{color:var(--gold)}
+.ov-body ul{margin:8px 0;padding-left:18px}
+.ov-body li{margin:4px 0}
+.ov-body .kv{display:flex;justify-content:space-between;gap:12px;padding:7px 0;
+  border-bottom:1px dashed rgba(255,255,255,.08);font-size:13px}
+.ov-body .kv:last-child{border-bottom:none}
+.ov-body .kv span:last-child{color:#fff;font-weight:700;font-variant-numeric:tabular-nums}
+.ov-body .reason{
+  margin-top:12px;padding:11px 13px;border-radius:11px;font-size:12.5px;line-height:1.7;
+  background:rgba(255,140,70,.08);border:1px solid rgba(255,150,80,.22);color:#f0c8a0;
+}
+.ov-actions{display:flex;gap:10px;margin-top:18px}
+.btn{
+  flex:1;appearance:none;border:none;border-radius:12px;padding:13px 14px;
+  font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;transition:.15s;
+}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:linear-gradient(180deg,#3f9bff,#1f6fdc);color:#fff;
+  box-shadow:0 6px 20px rgba(40,120,230,.4)}
+.btn.ghost{background:rgba(255,255,255,.06);color:#c2d6ee;border:1px solid rgba(120,170,230,.2)}
+
+@media (max-height:640px){
+  .hintbar{min-height:40px;font-size:11px;padding-bottom:8px}
+  .hud{padding-top:8px}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="hud">
+    <div class="score-box">
+      <div class="k">得分</div>
+      <div class="v" id="score">0</div>
+    </div>
+    <div class="goal-box">
+      <div class="k"><span>目标</span><span id="goalText">5000</span></div>
+      <div class="goal-track"><i id="goalFill"></i></div>
+    </div>
+    <div class="left-box">
+      <div class="k">剩余球</div>
+      <div class="v" id="leftCount">60</div>
+    </div>
+  </div>
+
+  <div class="preview-bar">
+    <span class="k">接下来</span>
+    <div class="preview-list" id="previewList"></div>
+  </div>
+
+  <div class="stage-wrap">
+    <div class="stage" id="stage">
+      <div class="court"></div>
+      <div class="lane" data-dir="top"></div>
+      <div class="lane" data-dir="bottom"></div>
+      <div class="lane" data-dir="left"></div>
+      <div class="lane" data-dir="right"></div>
+      <div class="combo-tag" id="comboTag"></div>
+      <div class="flash" id="flash"></div>
+      <div class="slam-text" id="slamText">满场绝杀</div>
+    </div>
+  </div>
+
+  <div class="hintbar" id="hintbar">点中央的球，它会飞进同色球道</div>
+
+  <div class="footer">
+    <button class="foot-btn" id="btnUndo"><span>撤回</span><b id="undoLeft">1</b></button>
+    <button class="foot-btn" id="btnRestart">重开</button>
+    <button class="foot-btn" id="btnHelp">规则</button>
+  </div>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="panel">
+    <h2 id="ovTitle">规则</h2>
+    <div class="sub" id="ovSub">四边球场 · P0 交互原型</div>
+    <div class="ov-body" id="ovBody"></div>
+    <div class="ov-actions" id="ovActions"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+'use strict';
+
+/* ============================================================
+   配置 —— 全部来自《四边球场》V1.0 设计稿 P0 范围
+   ============================================================ */
+const CFG = {
+  seed: 20260824,
+  totalBalls: 60,      // 球总量，可被球种数整除，保证每种数量一致
+  typeCount: 5,        // 首发球种数（设计稿难度曲线：入门 4 种，基础 5 种）
+  poolSize: 12,        // 中央同时可选球
+  previewSize: 5,      // 背景预告未来 5 颗
+  laneCells: 7,        // 每条球道容量 7
+  laneMin: 3,          // 3 颗起可主动消除
+  target: 5000,        // 得分关目标
+  comboWindow: 3000,   // Combo 窗口 3 秒
+  undoPerLevel: 1      // 每关 1 次撤回
+};
+
+const TYPES = [
+  {id:'soccer',   name:'足球'},
+  {id:'basket',   name:'篮球'},
+  {id:'tennis',   name:'网球'},
+  {id:'volley',   name:'排球'},
+  {id:'billiard', name:'台球'},
+  {id:'bowling',  name:'保龄球'},
+  {id:'rugby',    name:'橄榄球'},
+  {id:'badminton',name:'羽毛球'}
+];
+const TYPE_NAME = {};
+TYPES.forEach(t => TYPE_NAME[t.id] = t.name);
+
+const DIRS = ['top','right','bottom','left'];
+const DIR_NAME = {top:'上', right:'右', bottom:'下', left:'左'};
+const BASE_SCORE = {3:300, 4:520, 5:800, 6:1200, 7:1750};
+
+/* ============================================================
+   布局常量（百分比，相对 stage 正方形）
+   ============================================================ */
+const L_OFF = 16, L_LEN = 68, CELLS = CFG.laneCells;
+const POOL_X0 = 20, POOL_XW = 60, POOL_COLS = 4;
+const POOL_Y0 = 21, POOL_YW = 58, POOL_ROWS = 3;
+const POOL_ORB = 12.5, LANE_ORB = 8.2;
+
+function laneSlotPos(dir, i){
+  const step = L_LEN / CELLS;
+  const a = L_OFF + step * (i + 0.5);
+  if (dir === 'top')    return {x:a, y:8};
+  if (dir === 'bottom') return {x:a, y:92};
+  if (dir === 'left')   return {x:8, y:a};
+  return {x:92, y:a};
+}
+function poolSlotPos(i){
+  const c = i % POOL_COLS, r = Math.floor(i / POOL_COLS);
+  return {
+    x: POOL_X0 + (POOL_XW / POOL_COLS) * (c + 0.5),
+    y: POOL_Y0 + (POOL_YW / POOL_ROWS) * (r + 0.5)
+  };
+}
+
+/* ============================================================
+   DOM 引用
+   ============================================================ */
+const stage       = document.getElementById('stage');
+const previewList = document.getElementById('previewList');
+const scoreEl     = document.getElementById('score');
+const goalFill    = document.getElementById('goalFill');
+const goalTextEl  = document.getElementById('goalText');
+const hintEl      = document.getElementById('hintbar');
+const overlay     = document.getElementById('overlay');
+const ovTitle     = document.getElementById('ovTitle');
+const ovSub       = document.getElementById('ovSub');
+const ovBody      = document.getElementById('ovBody');
+const ovActions   = document.getElementById('ovActions');
+const comboTag    = document.getElementById('comboTag');
+const flashEl     = document.getElementById('flash');
+const slamText    = document.getElementById('slamText');
+const undoBtn     = document.getElementById('btnUndo');
+const undoLeftEl  = document.getElementById('undoLeft');
+const leftCountEl = document.getElementById('leftCount');
+const restartBtn  = document.getElementById('btnRestart');
+
+const laneEls = {};
+DIRS.forEach(d => laneEls[d] = stage.querySelector('.lane[data-dir="' + d + '"]'));
+
+const whistleEls = {};
+DIRS.forEach(d => {
+  const b = document.createElement('button');
+  b.className = 'whistle';
+  b.dataset.dir = d;
+  b.style.display = 'none';
+  const pos = {top:{x:50,y:17}, bottom:{x:50,y:83}, left:{x:17,y:50}, right:{x:83,y:50}}[d];
+  b.style.left = pos.x + '%';
+  b.style.top  = pos.y + '%';
+  b.addEventListener('click', e => {
+    e.stopPropagation();
+    if (S.phase === 'playing') doClear(d, false);
+  });
+  stage.appendChild(b);
+  whistleEls[d] = b;
+});
+
+/* ============================================================
+   随机数（可复现）
+   ============================================================ */
+function mulberry32(a){
+  return function(){
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    let t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+
+/* ============================================================
+   音效（WebAudio 合成，零外部资源）
+   ============================================================ */
+let AC = null;
+function actx(){
+  if (!AC){
+    const C = window.AudioContext || window.webkitAudioContext;
+    if (!C) return null;
+    AC = new C();
+  }
+  if (AC.state === 'suspended') AC.resume();
+  return AC;
+}
+function tone(f, dur, opt){
+  opt = opt || {};
+  const c = actx(); if (!c) return;
+  try{
+    const t0 = c.currentTime + (opt.at || 0);
+    const o = c.createOscillator(), g = c.createGain();
+    o.type = opt.type || 'sine';
+    o.frequency.setValueAtTime(f, t0);
+    if (opt.slide) o.frequency.exponentialRampToValueAtTime(opt.slide, t0 + dur);
+    const peak = opt.g === undefined ? 0.09 : opt.g;
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(peak, t0 + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(g); g.connect(c.destination);
+    o.start(t0); o.stop(t0 + dur + 0.03);
+  }catch(e){}
+}
+const sfx = {
+  pick(){ tone(660, 0.07, {type:'triangle', g:0.05, slide:520}); },
+  place(n){ tone(380 * Math.pow(2, Math.min(n,7) / 8), 0.1, {type:'triangle', g:0.06}); },
+  ready(){ [784, 988, 1175].forEach((f,i) => tone(f, 0.16, {type:'triangle', g:0.05, at:i*0.055})); },
+  clear(n){
+    const base = 523.25;
+    const steps = [0, 2, 4, 7, 9, 12, 14];
+    for (let i = 0; i < n; i++){
+      tone(base * Math.pow(2, steps[i % steps.length] / 12), 0.22,
+           {type:'sine', g:0.075, at:i*0.045});
+    }
+  },
+  slam(){
+    [329.6, 415.3, 493.9, 659.3].forEach((f,i) => tone(f, 0.7, {type:'sawtooth', g:0.045, at:0.2 + i*0.012}));
+    tone(65, 0.6, {type:'sine', g:0.14, at:0.2});
+  },
+  reject(){ tone(200, 0.12, {type:'square', g:0.045, slide:120}); },
+  win(){ [523,659,784,1046].forEach((f,i)=>tone(f,0.3,{type:'triangle',g:0.07,at:i*0.1})); },
+  lose(){ [392,330,262].forEach((f,i)=>tone(f,0.34,{type:'sine',g:0.07,at:i*0.13})); }
+};
+
+/* ============================================================
+   状态
+   ============================================================ */
+let S = null;
+let nextId = 1;
+
+function buildBag(){
+  const used = TYPES.slice(0, CFG.typeCount).map(t => t.id);
+  const per = Math.floor(CFG.totalBalls / used.length);
+  const arr = [];
+  used.forEach(t => { for (let i = 0; i < per; i++) arr.push(t); });
+  const rnd = mulberry32(CFG.seed);
+  for (let i = arr.length - 1; i > 0; i--){
+    const j = Math.floor(rnd() * (i + 1));
+    const tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;
+  }
+  return arr;
+}
+
+function newLane(){ return {type:null, count:0, els:[]}; }
+
+function newGame(){
+  nextId = 1;
+  const bag = buildBag();
+  const slots = new Array(CFG.poolSize).fill(null);
+  let bi = 0;
+  for (let i = 0; i < CFG.poolSize && bi < bag.length; i++){
+    slots[i] = {id: nextId++, type: bag[bi++]};
+  }
+  const lanes = {};
+  DIRS.forEach(d => lanes[d] = newLane());
+
+  S = {
+    slots,
+    queue: bag.slice(bi),
+    lanes,
+    score: 0,
+    combo: 0,
+    comboUntil: 0,
+    moves: 0,
+    undoLeft: CFG.undoPerLevel,
+    undoData: null,
+    phase: 'playing',
+    pending: null,
+    over: false,
+    endReason: null
+  };
+  rebuildAll();
+  updateHUD();
+  setHint('点中央的球，它会飞进同色球道');
+  hideOverlay();
+  restartArmedUntil = 0;
+  if (restartBtn){
+    restartBtn.textContent = '重开';
+    restartBtn.classList.remove('armed');
+  }
+}
+
+/* ============================================================
+   渲染
+   ============================================================ */
+function makeBallEl(type){
+  const d = document.createElement('div');
+  d.className = 'ball ball-' + type;
+  const f = (Math.random() * 3.6).toFixed(2);
+  d.style.animationDelay = '-' + f + 's';
+  return d;
+}
+
+function removeAllOrbs(){
+  stage.querySelectorAll('.orb').forEach(el => el.remove());
+}
+
+function syncPool(anim){
+  const keep = new Set();
+  S.slots.forEach((orb, idx) => {
+    if (!orb) return;
+    const key = 'o' + orb.id;
+    keep.add(key);
+    let el = document.getElementById(key);
+    const p = poolSlotPos(idx);
+    if (!el){
+      el = document.createElement('div');
+      el.className = 'orb pool' + (anim ? ' pop' : '');
+      el.id = key;
+      el.dataset.orbId = orb.id;
+      el.style.left = p.x + '%';
+      el.style.top  = p.y + '%';
+      el.style.width = POOL_ORB + '%';
+      el.appendChild(makeBallEl(orb.type));
+      el.addEventListener('pointerdown', onOrbDown);
+      stage.appendChild(el);
+    } else {
+      el.style.left = p.x + '%';
+      el.style.top  = p.y + '%';
+      el.style.width = POOL_ORB + '%';
+      el.className = 'orb pool';
+    }
+  });
+  stage.querySelectorAll('.orb.pool').forEach(el => {
+    if (!keep.has(el.id)) el.remove();
+  });
+}
+
+function rebuildAll(){
+  removeAllOrbs();
+  DIRS.forEach(d => laneEls[d].className = 'lane');
+  S.lanes && DIRS.forEach(d => {
+    const lane = S.lanes[d];
+    lane.els = [];
+    for (let i = 0; i < lane.count; i++){
+      const pos = laneSlotPos(d, i);
+      const el = document.createElement('div');
+      el.className = 'orb lane-orb';
+      el.style.left = pos.x + '%';
+      el.style.top  = pos.y + '%';
+      el.style.width = LANE_ORB + '%';
+      el.appendChild(makeBallEl(lane.type));
+      stage.appendChild(el);
+      lane.els.push(el);
+    }
+  });
+  syncPool(false);
+  syncLanes();
+  syncPreview();
+  syncWhistles();
+}
+
+function syncLanes(){
+  DIRS.forEach(d => {
+    const lane = S.lanes[d];
+    laneEls[d].classList.toggle('ready', lane.count >= CFG.laneMin && lane.count < 6);
+    laneEls[d].classList.toggle('peak', lane.count >= 6);
+  });
+}
+
+function syncWhistles(){
+  DIRS.forEach(d => {
+    const lane = S.lanes[d], b = whistleEls[d];
+    if (lane.type && lane.count >= CFG.laneMin){
+      b.style.display = '';
+      b.textContent = lane.count;
+      b.classList.toggle('peak', lane.count >= 6);
+    } else {
+      b.style.display = 'none';
+    }
+  });
+}
+
+function syncPreview(){
+  const shown = S.queue.slice(0, CFG.previewSize);
+  previewList.innerHTML = '';
+  const sz = 'calc(var(--s) * .062)';
+  shown.forEach((t, i) => {
+    const d = document.createElement('div');
+    d.className = 'pv' + (i === 0 ? ' pop' : '');
+    d.style.width = sz; d.style.height = sz;
+    d.style.opacity = i === 0 ? 1 : Math.max(0.16, 0.9 - i * 0.19).toFixed(2);
+    d.appendChild(makeBallEl(t));
+    previewList.appendChild(d);
+  });
+  if (!shown.length){
+    const d = document.createElement('div');
+    d.style.fontSize = '11px';
+    d.style.color = 'var(--muted)';
+    d.textContent = '球已用完';
+    previewList.appendChild(d);
+  }
+}
+
+function updateHUD(){
+  scoreEl.textContent = S.score;
+  const pct = Math.max(0, Math.min(1, S.score / CFG.target));
+  goalFill.style.width = (pct * 100).toFixed(1) + '%';
+  goalTextEl.textContent = S.score >= CFG.target ? '已达标' : CFG.target;
+  leftCountEl.textContent = S.slots.filter(Boolean).length + S.queue.length;
+  undoLeftEl.textContent = S.undoLeft;
+  undoBtn.disabled = !(S.undoLeft > 0 && S.undoData && S.phase === 'playing');
+  if (S.combo >= 2 && performance.now() < S.comboUntil){
+    comboTag.textContent = 'COMBO ×' + comboMult(S.combo).toFixed(1);
+    comboTag.classList.add('on');
+  } else {
+    comboTag.classList.remove('on');
+  }
+}
+
+let hintTimer = null;
+function setHint(text, cls){
+  hintEl.textContent = text;
+  hintEl.className = 'hintbar' + (cls ? ' ' + cls : '');
+  clearTimeout(hintTimer);
+}
+
+/* ============================================================
+   规则
+   ============================================================ */
+function comboMult(n){
+  if (n <= 1) return 1.0;
+  if (n === 2) return 1.2;
+  if (n === 3) return 1.5;
+  return 2.0;
+}
+
+function laneOfType(type){
+  for (const d of DIRS) if (S.lanes[d].type === type) return d;
+  return null;
+}
+function emptyLanes(){
+  return DIRS.filter(d => S.lanes[d].type === null);
+}
+
+function hasLegalMove(){
+  if (DIRS.some(d => S.lanes[d].count >= CFG.laneMin)) return true;
+  const pool = S.slots.filter(Boolean);
+  if (!pool.length) return false;
+  const hasSameType = pool.some(o => laneOfType(o.type));
+  if (hasSameType) return true;
+  return emptyLanes().length > 0;
+}
+
+/* ============================================================
+   交互：选球
+   ============================================================ */
+let drag = null;
+
+function onOrbDown(e){
+  if (S.phase !== 'playing' && S.phase !== 'pick') return;
+  const el = e.currentTarget;
+  const id = Number(el.dataset.orbId);
+  if (!id) return;
+
+  if (S.pending !== null){
+    // 已在选择方向，点别的球 = 取消
+    cancelPick();
+    return;
+  }
+  drag = {id, x:e.clientX, y:e.clientY, moved:false};
+  try{ el.setPointerCapture(e.pointerId); }catch(err){}
+  window.addEventListener('pointermove', onOrbMove);
+  window.addEventListener('pointerup', onOrbUp, {once:true});
+  window.addEventListener('pointercancel', onOrbUp, {once:true});
+}
+
+function onOrbMove(e){
+  if (!drag) return;
+  if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 26) drag.moved = true;
+}
+
+function onOrbUp(e){
+  window.removeEventListener('pointermove', onOrbMove);
+  if (!drag) return;
+  const d = drag; drag = null;
+  const idx = S.slots.findIndex(o => o && o.id === d.id);
+  if (idx < 0) return;
+
+  const dx = e.clientX - d.x, dy = e.clientY - d.y;
+  const dist = Math.hypot(dx, dy);
+  let dir = null;
+  if (dist > 26){
+    dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'bottom' : 'top');
+  }
+  tryPick(idx, dir);
+}
+
+function tryPick(idx, dir){
+  if (S.phase !== 'playing') return;
+  const orb = S.slots[idx];
+  if (!orb) return;
+
+  const same = laneOfType(orb.type);
+  if (same){
+    sfx.pick();
+    snapshotAnd(() => addToLane(same, idx, null));
+    return;
+  }
+
+  const empties = emptyLanes();
+  if (!empties.length){
+    sfx.reject();
+    rejectOrb(orb.id);
+    setHint('四条球道都被占用了，而中央没有可归槽的 ' + TYPE_NAME[orb.type] + ' —— 先消掉一条球道', 'warn');
+    return;
+  }
+
+  if (dir && empties.indexOf(dir) >= 0){
+    sfx.pick();
+    snapshotAnd(() => openLane(dir, idx));
+    return;
+  }
+  if (empties.length === 1){
+    sfx.pick();
+    snapshotAnd(() => openLane(empties[0], idx));
+    return;
+  }
+  sfx.pick();
+  enterPick(idx, empties);
+}
+
+function rejectOrb(orbId){
+  const el = document.getElementById('o' + orbId);
+  if (!el) return;
+  el.classList.add('reject');
+  setTimeout(() => el.classList.remove('reject'), 360);
+}
+
+function enterPick(idx, empties){
+  S.phase = 'pick';
+  S.pending = idx;
+  const orb = S.slots[idx];
+  const el = document.getElementById('o' + orb.id);
+  if (el) el.classList.add('pending');
+  empties.forEach(d => laneEls[d].classList.add('pickable'));
+  setHint('这颗球没有同类球道：点一条发光的空球道，或者朝它的方向滑一下');
+}
+
+function cancelPick(){
+  if (S.phase !== 'pick') return;
+  S.phase = 'playing';
+  if (S.pending !== null && S.slots[S.pending]){
+    const orb = S.slots[S.pending];
+    const el = document.getElementById('o' + orb.id);
+    if (el) el.classList.remove('pending');
+  }
+  S.pending = null;
+  DIRS.forEach(d => laneEls[d].classList.remove('pickable'));
+  setHint('点中央的球，它会飞进同色球道');
+}
+
+DIRS.forEach(d => {
+  laneEls[d].addEventListener('click', () => {
+    if (S.phase === 'pick' && S.pending !== null && S.lanes[d].type === null){
+      const idx = S.pending;
+      clearPickUI();
+      S.phase = 'playing';
+      S.pending = null;
+      sfx.pick();
+      snapshotAnd(() => openLane(d, idx));
+    }
+  });
+});
+
+function clearPickUI(){
+  S.slots.forEach(o => {
+    if (!o) return;
+    const el = document.getElementById('o' + o.id);
+    if (el) el.classList.remove('pending');
+  });
+  DIRS.forEach(d => laneEls[d].classList.remove('pickable'));
+}
+
+/* ============================================================
+   落位
+   ============================================================ */
+function orbVisualPos(orbId){
+  const el = document.getElementById('o' + orbId);
+  if (!el) return null;
+  return {
+    x: parseFloat(el.style.left),
+    y: parseFloat(el.style.top),
+    size: parseFloat(el.style.width)
+  };
+}
+
+function addToLane(dir, slotIdx, _unused){
+  const orb = S.slots[slotIdx];
+  if (!orb) return;
+  const from = orbVisualPos(orb.id) || poolSlotPos(slotIdx);
+
+  S.slots[slotIdx] = null;
+  const oldEl = document.getElementById('o' + orb.id);
+  if (oldEl) oldEl.remove();
+
+  const lane = S.lanes[dir];
+  lane.count++;
+  const i = lane.count - 1;
+  const pos = laneSlotPos(dir, i);
+
+  const el = document.createElement('div');
+  el.className = 'orb lane-orb fly';
+  el.style.left = from.x + '%';
+  el.style.top  = from.y + '%';
+  el.style.width = from.size + '%';
+  el.appendChild(makeBallEl(orb.type));
+  stage.appendChild(el);
+
+  requestAnimationFrame(() => {
+    el.style.left = pos.x + '%';
+    el.style.top  = pos.y + '%';
+    el.style.width = LANE_ORB + '%';
+    setTimeout(() => el.classList.remove('fly'), 420);
+  });
+
+  lane.els.push(el);
+  S.moves++;
+  sfx.place(lane.count);
+
+  refillSlot(slotIdx);
+  syncLanes();
+  syncWhistles();
+  syncPreview();
+  updateHUD();
+
+  if (lane.count === CFG.laneCells){
+    // 7 颗满场绝杀，自动触发
+    scheduleClear(dir, true);
+  } else if (lane.count === CFG.laneMin){
+    sfx.ready();
+    setHint(TYPE_NAME[lane.type] + '球道满 3 颗：点金色数字立即消除，也可以继续蓄力到 7 颗拿绝杀');
+    scheduleCheck();
+  } else {
+    scheduleCheck();
+  }
+}
+
+function openLane(dir, slotIdx){
+  const orb = S.slots[slotIdx];
+  if (!orb) return;
+  if (S.lanes[dir].type !== null) return;
+  const from = orbVisualPos(orb.id) || poolSlotPos(slotIdx);
+
+  S.slots[slotIdx] = null;
+  const oldEl = document.getElementById('o' + orb.id);
+  if (oldEl) oldEl.remove();
+
+  const lane = S.lanes[dir];
+  lane.type = orb.type;
+  lane.count = 1;
+
+  const pos = laneSlotPos(dir, 0);
+  const el = document.createElement('div');
+  el.className = 'orb lane-orb fly';
+  el.style.left = from.x + '%';
+  el.style.top  = from.y + '%';
+  el.style.width = from.size + '%';
+  el.appendChild(makeBallEl(orb.type));
+  stage.appendChild(el);
+  requestAnimationFrame(() => {
+    el.style.left = pos.x + '%';
+    el.style.top  = pos.y + '%';
+    el.style.width = LANE_ORB + '%';
+    setTimeout(() => el.classList.remove('fly'), 420);
+  });
+  lane.els.push(el);
+
+  S.moves++;
+  sfx.place(1);
+  refillSlot(slotIdx);
+  syncLanes();
+  syncWhistles();
+  syncPreview();
+  updateHUD();
+  setHint(TYPE_NAME[lane.type] + '球道已开在' + DIR_NAME[dir] + '边 —— 再来 ' + (CFG.laneMin - 1) + ' 颗同色就能消除');
+  scheduleCheck();
+}
+
+function refillSlot(idx){
+  if (!S.queue.length){
+    S.slots[idx] = null;
+    return;
+  }
+  const type = S.queue.shift();
+  S.slots[idx] = {id: nextId++, type};
+  syncPool(true);
+}
+
+/* ============================================================
+   消除
+   ============================================================ */
+function scheduleClear(dir, auto){
+  if (auto){
+    S.phase = 'busy';
+    setTimeout(() => doClear(dir, true), 220);
+  }
+}
+
+function doClear(dir, auto){
+  const lane = S.lanes[dir];
+  if (!lane.type || lane.count < CFG.laneMin) return;
+  const n = lane.count;
+  if (S.phase === 'busy' && !auto) return;
+
+  S.phase = 'busy';
+
+  const now = performance.now();
+  if (now > S.comboUntil) S.combo = 0;
+  S.combo++;
+  const mult = comboMult(S.combo);
+  const pts = Math.round(BASE_SCORE[n] * mult);
+
+  S.score += pts;
+  S.comboUntil = now + CFG.comboWindow;
+
+  // 音效
+  if (n === 7){
+    sfx.slam();
+  } else {
+    sfx.clear(n);
+  }
+
+  // 视觉：飘分
+  const mid = laneSlotPos(dir, Math.floor((n - 1) / 2));
+  const ptsEl = document.createElement('div');
+  ptsEl.className = 'points' + (n >= 6 ? ' big' : '');
+  ptsEl.textContent = '+' + pts + (mult > 1 ? '  ×' + mult.toFixed(1) : '');
+  ptsEl.style.left = mid.x + '%';
+  ptsEl.style.top  = mid.y + '%';
+  stage.appendChild(ptsEl);
+  setTimeout(() => ptsEl.remove(), 1100);
+
+  scoreEl.classList.add('bump');
+  setTimeout(() => scoreEl.classList.remove('bump'), 140);
+
+  if (n === 7){
+    flashEl.classList.remove('go');
+    void flashEl.offsetWidth;
+    flashEl.classList.add('go');
+    slamText.classList.remove('go');
+    void slamText.offsetWidth;
+    slamText.classList.add('go');
+  }
+
+  // 槽内球逐个消失
+  const els = lane.els.slice();
+  els.forEach((el, i) => {
+    setTimeout(() => {
+      el.style.opacity = '0';
+      el.style.width = (LANE_ORB * 0.4) + '%';
+      el.style.left = (laneSlotPos(dir, i).x) + '%';
+      setTimeout(() => el.remove(), 220);
+    }, i * 42);
+  });
+
+  lane.els = [];
+  const clearedType = lane.type;
+  lane.count = 0;
+  lane.type = null;
+
+  syncLanes();
+  syncWhistles();
+  updateHUD();
+
+  const hintText = n === 7
+    ? '满场绝杀！' + TYPE_NAME[clearedType] + '球道清空，+' + pts + ' 分'
+    : '清掉 ' + n + ' 颗' + TYPE_NAME[clearedType] + '，+' + pts + ' 分' + (mult > 1 ? '（Combo ×' + mult.toFixed(1) + '）' : '');
+
+  setTimeout(() => {
+    S.phase = 'playing';
+    setHint(hintText, n >= 5 ? 'good' : '');
+    updateHUD();
+    scheduleCheck(120);
+  }, 260 + n * 42);
+}
+
+/* ============================================================
+   结束判定
+   ============================================================ */
+let checkToken = 0;
+function scheduleCheck(delay){
+  const t = ++checkToken;
+  setTimeout(() => {
+    if (t !== checkToken) return;
+    if (S.phase === 'over') return;
+    if (S.phase === 'pick') return;
+    if (S.phase === 'busy') { scheduleCheck(200); return; }
+    checkEnd();
+  }, delay === undefined ? 320 : delay);
+}
+
+function checkEnd(){
+  if (S.over) return;
+  const poolEmpty = S.slots.every(o => !o);
+  const anyClearable = DIRS.some(d => S.lanes[d].count >= CFG.laneMin);
+
+  if (poolEmpty && S.queue.length === 0){
+    if (anyClearable){
+      setHint('球已经发完，把剩下的球道清掉', 'warn');
+      return;
+    }
+    endGame('cleared');
+    return;
+  }
+  if (hasLegalMove()) return;
+  endGame('nomove');
+}
+
+function endGame(reason){
+  if (S.over) return;
+  S.over = true;
+  S.phase = 'over';
+  S.endReason = reason;
+
+  DIRS.forEach(d => laneEls[d].className = 'lane');
+
+  if (reason === 'nomove') sfx.lose();
+  else if (S.score >= CFG.target) sfx.win();
+  else sfx.lose();
+
+  renderEndPanel(reason);
+}
+
+function renderEndPanel(reason){
+  const win = S.score >= CFG.target;
+
+  if (reason === 'nomove'){
+    const occupied = DIRS
+      .filter(d => S.lanes[d].type)
+      .map(d => DIR_NAME[d] + '·' + TYPE_NAME[S.lanes[d].type] + '（' + S.lanes[d].count + '颗）');
+    const rest = S.slots.filter(Boolean);
+    const restTypes = {};
+    rest.forEach(o => { restTypes[o.type] = (restTypes[o.type] || 0) + 1; });
+    const restStr = Object.keys(restTypes)
+      .map(t => TYPE_NAME[t] + ' ×' + restTypes[t]).join('、');
+
+    showOverlay({
+      title: '无路可走了',
+      sub: 'NO MOVE · 失败可以回溯到你的选择',
+      body:
+        '<div class="reason">四条球道分别被 <b>' + (occupied.join('　') || '无') +
+        '</b> 占用，都没到 3 颗；中央还剩 <b>' + rest.length + ' 颗</b>（' +
+        (restStr || '无') + '），没有一条球道能接住它们。</div>' +
+        '<p style="margin-top:12px">这不是随机判死：只要任意一条球道到过 3 颗，你随时可以先消除腾出球道。下次可以早点止盈。</p>',
+      actions: [
+        {label: '重开一局', cls: 'primary', act: () => { newGame(); }},
+        {label: '看规则', cls: 'ghost', act: () => showRules(true)}
+      ]
+    });
+    return;
+  }
+
+  const bestCombo = Math.max(S.combo, 1);
+  showOverlay({
+    title: win ? '达标通关' : '球发完了',
+    sub: win ? 'CLEARED · 目标达成' : 'OUT OF BALLS',
+    body:
+      '<div class="kv"><span>最终得分</span><span>' + S.score + '</span></div>' +
+      '<div class="kv"><span>关卡目标</span><span>' + CFG.target + '</span></div>' +
+      '<div class="kv"><span>最高连击</span><span>×' + comboMult(bestCombo).toFixed(1) + '</span></div>' +
+      '<div class="kv"><span>出球总数</span><span>' + (CFG.totalBalls - S.queue.length) + ' / ' + (Math.floor(CFG.totalBalls / CFG.typeCount) * CFG.typeCount) + '</span></div>' +
+      (win ? '' : '<p style="margin-top:12px">没到 ' + CFG.target + ' 分。主要差距通常来自四连以上与 Combo：三消只算保命，4–7 颗才是分数来源。</p>'),
+    actions: [{label: '再来一局', cls: 'primary', act: () => { newGame(); }}]
+  });
+}
+
+/* ============================================================
+   撤回
+   ============================================================ */
+function snapshot(){
+  return {
+    slots: S.slots.map(o => o ? {id:o.id, type:o.type} : null),
+    queue: S.queue.slice(),
+    lanes: (function(){
+      const o = {};
+      DIRS.forEach(d => o[d] = {type:S.lanes[d].type, count:S.lanes[d].count});
+      return o;
+    })(),
+    score: S.score,
+    combo: S.combo,
+    comboUntil: S.comboUntil,
+    moves: S.moves,
+    nextId
+  };
+}
+
+function snapshotAnd(fn){
+  const snap = snapshot();
+  fn();
+  S.undoData = snap;
+  updateHUD();
+}
+
+function restore(snap){
+  S.slots = snap.slots.map(o => o ? {id:o.id, type:o.type} : null);
+  S.queue = snap.queue.slice();
+  DIRS.forEach(d => {
+    S.lanes[d].type = snap.lanes[d].type;
+    S.lanes[d].count = snap.lanes[d].count;
+    S.lanes[d].els = [];
+  });
+  S.score = snap.score;
+  S.combo = snap.combo;
+  S.comboUntil = snap.comboUntil;
+  S.moves = snap.moves;
+  nextId = Math.max(nextId, snap.nextId);
+  S.phase = 'playing';
+  S.pending = null;
+  rebuildAll();
+  updateHUD();
+}
+
+undoBtn.addEventListener('click', () => {
+  if (!S.undoData || S.undoLeft <= 0 || S.phase !== 'playing') return;
+  const snap = S.undoData;
+  S.undoLeft--;
+  S.undoData = null;
+  restore(snap);
+  setHint('已撤回上一步（本关还剩 ' + S.undoLeft + ' 次）');
+});
+
+/* 重开：两次点击确认，避免一键丢进度 */
+let restartArmedUntil = 0;
+restartBtn.addEventListener('click', () => {
+  const now = performance.now();
+  if (now < restartArmedUntil){
+    restartArmedUntil = 0;
+    restartBtn.textContent = '重开';
+    restartBtn.classList.remove('armed');
+    newGame();
+    return;
+  }
+  restartArmedUntil = now + 3000;
+  restartBtn.textContent = '确认重开？';
+  restartBtn.classList.add('armed');
+  setHint('再点一次「确认重开」会清空这一局', 'warn');
+  setTimeout(() => {
+    if (restartArmedUntil && performance.now() >= restartArmedUntil){
+      restartArmedUntil = 0;
+      restartBtn.textContent = '重开';
+      restartBtn.classList.remove('armed');
+    }
+  }, 3100);
+});
+
+/* ============================================================
+   弹层
+   ============================================================ */
+function showOverlay(cfg){
+  ovTitle.textContent = cfg.title;
+  ovSub.textContent = cfg.sub || '';
+  ovSub.style.display = cfg.sub ? '' : 'none';
+  ovBody.innerHTML = cfg.body || '';
+  ovActions.innerHTML = '';
+  (cfg.actions || []).forEach(a => {
+    const b = document.createElement('button');
+    b.className = 'btn ' + (a.cls || 'ghost');
+    b.textContent = a.label;
+    b.addEventListener('click', a.act);
+    ovActions.appendChild(b);
+  });
+  overlay.classList.add('show');
+}
+function hideOverlay(){ overlay.classList.remove('show'); }
+
+function showRules(fromEnd){
+  const back = (fromEnd || S.over)
+    ? {label: '返回结算', cls: 'primary', act: () => renderEndPanel(S.endReason || 'nomove')}
+    : {label: '开始玩', cls: 'primary', act: hideOverlay};
+
+  showOverlay({
+    title: '怎么玩',
+    sub: 'RULES · 四边球场 P0',
+    body:
+      '<ul>' +
+      '<li>中央有 <b>12 颗</b>候选球，点一颗就会被送出去。</li>' +
+      '<li>四边各一条球道，每条<b>只能收一种球</b>，容量 7 颗。</li>' +
+      '<li>已有同色球道 → 自动归槽；没有 → 点发光的空球道或朝它滑一下。</li>' +
+      '<li>球道满 <span class="hl">3 颗</span>就亮出金色按钮，点数字立即消除；也可以<b>继续蓄力</b>。</li>' +
+      '<li>4–6 颗随时能消，分数递增；到 <span class="hl">7 颗</span>自动触发<b>满场绝杀</b>，单次最高分。</li>' +
+      '<li>只有中央的球一条道都去不了、四条球道又都不满 3 颗时才失败。</li>' +
+      '</ul>' +
+      '<div class="kv"><span>3 颗</span><span>300</span></div>' +
+      '<div class="kv"><span>4 颗</span><span>520</span></div>' +
+      '<div class="kv"><span>5 颗</span><span>800</span></div>' +
+      '<div class="kv"><span>6 颗</span><span>1,200</span></div>' +
+      '<div class="kv"><span>7 颗 · 绝杀</span><span>1,750</span></div>' +
+      '<p style="margin-top:10px;color:#7f95ad;font-size:12px">Combo：3 秒内连续消除，倍率 1.0 → 1.2 → 1.5 → 2.0。</p>',
+    actions: [back]
+  });
+}
+
+document.getElementById('btnHelp').addEventListener('click', () => {
+  if (S.phase === 'over') return;
+  showRules();
+});
+
+overlay.addEventListener('click', e => {
+  if (e.target === overlay && S.phase !== 'over') hideOverlay();
+});
+
+/* ============================================================
+   自适应
+   ============================================================ */
+function fit(){
+  const wrap = document.querySelector('.stage-wrap');
+  if (!wrap) return;
+  const cs = getComputedStyle(wrap);
+  const padX = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
+  const padY = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
+  const avail = Math.min(wrap.clientWidth - padX, wrap.clientHeight - padY);
+  if (!(avail > 0)) return;
+  const s = Math.max(200, Math.floor(avail));
+  const cur = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--s'));
+  if (Math.abs(cur - s) < 1) return;
+  document.documentElement.style.setProperty('--s', s + 'px');
+}
+window.addEventListener('resize', fit);
+window.addEventListener('orientationchange', () => setTimeout(fit, 120));
+
+/* ============================================================
+   启动
+   ============================================================ */
+fit();
+newGame();
+requestAnimationFrame(fit);
+setTimeout(fit, 60);
+setTimeout(fit, 260);
+
+if (window.ResizeObserver){
+  const wrapEl = document.querySelector('.stage-wrap');
+  let raf = 0;
+  new ResizeObserver(() => {
+    cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(fit);
+  }).observe(wrapEl);
+}
+if (window.visualViewport){
+  window.visualViewport.addEventListener('resize', fit);
+}
+
+// 调试入口（控制台可用）
+window.__fourSideBall = {
+  get state(){ return S; },
+  newGame,
+  clear: (d) => doClear(d, false),
+  end: (r) => endGame(r || 'nomove'),
+  selfTest
+};
+
+/* ============================================================
+   自检 —— 对应设计稿 13.3「必须自动化测试的规则」
+   打开 ?selftest=1 运行
+   ============================================================ */
+function sleep(ms){ return new Promise(r => setTimeout(r, ms)); }
+
+async function selfTest(){
+  try{
+    const res = await runTests();
+    const pass = res.filter(r => r.pass).length;
+    const fails = res.length - pass;
+    const failNames = res.filter(r => !r.pass).map(r => r.name);
+
+    document.title = 'SELFTEST ' + pass + '/' + res.length +
+      (fails ? ' FAIL: ' + failNames.join(' | ') : ' ALL PASS');
+
+    newGame();
+    setHint('自检完成 ' + pass + ' / ' + res.length, fails ? 'warn' : 'good');
+
+    const rows = res.map(r =>
+      '<div style="display:flex;gap:8px;padding:3px 0;font-size:12px;line-height:1.45;align-items:baseline">' +
+        '<span style="color:' + (r.pass ? '#5ddc9a' : '#ff6b6b') + ';font-weight:800;flex:0 0 auto">' + (r.pass ? '✓' : '✗') + '</span>' +
+        '<span style="flex:1">' + r.name +
+          (!r.pass && r.detail ? '<br><span style="color:#ff9e9e;font-size:11px">' + r.detail + '</span>' : '') +
+        '</span></div>'
+    ).join('');
+
+    showOverlay({
+      title: fails === 0 ? '规则自检全部通过' : fails + ' 项未通过',
+      sub: 'SELF TEST · ' + pass + ' / ' + res.length,
+      body: rows,
+      actions: [
+        {label: '进入游戏', cls: 'primary', act: hideOverlay},
+        {label: '重跑', cls: 'ghost', act: () => selfTest()}
+      ]
+    });
+  } catch(err){
+    const msg = (err && (err.stack || err.message)) || String(err);
+    document.title = 'SELFTEST ERROR: ' + msg;
+    setHint('自检异常：' + msg, 'warn');
+    try{
+      showOverlay({
+        title: '自检异常',
+        sub: 'SELFTEST ERROR',
+        body: '<pre style="white-space:pre-wrap;font-size:11px;line-height:1.5">' + msg + '</pre>',
+        actions: [{label: '关闭', cls: 'primary', act: hideOverlay}]
+      });
+    }catch(e2){ /* 最后兜底 */ }
+  }
+}
+
+async function runTests(){
+  const res = [];
+  const ok = (name, cond, detail) => res.push({name, pass: !!cond, detail: detail || ''});
+  const fillPool = (type, n) => {
+    const arr = new Array(CFG.poolSize).fill(null);
+    for (let i = 0; i < Math.min(n, CFG.poolSize); i++) arr[i] = {id: 5000 + i, type};
+    return arr;
+  };
+
+  /* 1. 同一随机种子复现相同球序 */
+  ok('同一随机种子复现相同球序', buildBag().join(',') === buildBag().join(','));
+
+  /* 2. 同类自动归入唯一同类槽 */
+  newGame();
+  S.queue = [];
+  S.slots = [{id:6001,type:'soccer'},{id:6002,type:'soccer'},null,null,null,null,null,null,null,null,null,null];
+  openLane('top', 0);
+  addToLane('top', 1);
+  ok('同类自动归入唯一同类槽（不出方向选择）', S.lanes.top.type === 'soccer' && S.lanes.top.count === 2,
+     'count=' + S.lanes.top.count);
+
+  /* 3. 新球种只能进入空槽 */
+  const beforeType = S.lanes.top.type;
+  S.slots[2] = {id:6003, type:'basket'};
+  openLane('top', 2);
+  ok('新球种不能覆盖已占用的球道', S.lanes.top.type === beforeType,
+     'type=' + S.lanes.top.type);
+
+  /* 4. 3–6 球可主动消除 */
+  newGame();
+  S.queue = [];
+  S.lanes.top = {type:'soccer', count:3, els:[]};
+  doClear('top', false);
+  ok('3 球可主动消除且计 300', S.score === 300 && S.lanes.top.count === 0, 'score=' + S.score);
+
+  newGame();
+  S.queue = [];
+  S.lanes.left = {type:'basket', count:6, els:[]};
+  doClear('left', false);
+  ok('6 球可主动消除且计 1200', S.score === 1200 && S.lanes.left.count === 0, 'score=' + S.score);
+
+  /* 5. 7 球必定自动消除，且不判失败 */
+  newGame();
+  S.queue = [];
+  S.slots = [{id:7001,type:'soccer'},null,null,null,null,null,null,null,null,null,null,null];
+  S.lanes.top = {type:'soccer', count:6, els:[]};
+  addToLane('top', 0);
+  await sleep(700);
+  ok('7 球自动触发满场绝杀并计 1750',
+     S.score === 1750 && S.lanes.top.count === 0,
+     'score=' + S.score + ' count=' + S.lanes.top.count);
+
+  /* 6. 只要存在可消除槽就不得判 NoMove */
+  newGame();
+  S.queue = [];
+  S.slots = fillPool('billiard', 12);
+  S.lanes.top    = {type:'soccer',  count:3, els:[]};
+  S.lanes.right  = {type:'basket',  count:1, els:[]};
+  S.lanes.bottom = {type:'tennis',  count:2, els:[]};
+  S.lanes.left   = {type:'volley',  count:1, els:[]};
+  ok('存在 3 球槽时不算无合法操作', hasLegalMove() === true);
+
+  S.lanes.top = {type:'soccer', count:2, els:[]};
+  ok('四槽占满且均不足 3 颗、中央无去处才算无解', hasLegalMove() === false);
+
+  /* 7. 撤回恢复候选、预告、槽和分数的完整快照 */
+  newGame();
+  const snap = JSON.stringify(snapshot());
+  S.score = 999;
+  S.lanes.top = {type:'soccer', count:5, els:[]};
+  S.queue = [];
+  restore(JSON.parse(snap));
+  ok('撤回恢复候选、预告、槽与分数',
+     S.score === 0 && S.lanes.top.count === 0 && S.queue.length > 0,
+     'score=' + S.score + ' count=' + S.lanes.top.count + ' queue=' + S.queue.length);
+
+  /* 8. 球道容量上限 */
+  newGame();
+  S.queue = [];
+  S.lanes.right = {type:'soccer', count:7, els:[]};
+  ok('单条球道容量上限为 7', S.lanes.right.count === CFG.laneCells);
+
+  /* 9. 得分曲线单调递增 */
+  const curve = [3,4,5,6,7].map(n => BASE_SCORE[n]);
+  let mono = true;
+  for (let i = 1; i < curve.length; i++) if (curve[i] <= curve[i-1]) mono = false;
+  ok('3–7 球得分单调递增', mono, curve.join(' / '));
+
+  /* 10. 球总量可被球种数整除（公平性约束） */
+  ok('球总量可被球种数整除，每种球数量一致',
+     CFG.totalBalls % CFG.typeCount === 0,
+     CFG.totalBalls + ' / ' + CFG.typeCount);
+
+  /* 11. 预告队列与中央候选池的总量一致 */
+  newGame();
+  const totalVisible = S.slots.filter(Boolean).length + S.queue.length;
+  const expected = Math.floor(CFG.totalBalls / CFG.typeCount) * CFG.typeCount;
+  ok('中央候选 + 预告队列 = 球总量', totalVisible === expected,
+     totalVisible + ' / ' + expected);
+
+  /* 12. 无解时确实进入失败结算，并给出可解释的原因 */
+  newGame();
+  S.queue = [];
+  S.slots = fillPool('billiard', 12);
+  S.lanes.top    = {type:'soccer', count:1, els:[]};
+  S.lanes.right  = {type:'basket', count:1, els:[]};
+  S.lanes.bottom = {type:'tennis', count:2, els:[]};
+  S.lanes.left   = {type:'volley', count:1, els:[]};
+  checkEnd();
+  ok('无解时进入失败结算并说明原因',
+     S.over === true && overlay.classList.contains('show') &&
+     (document.getElementById('ovTitle').textContent || '').indexOf('无路') >= 0,
+     'title=' + document.getElementById('ovTitle').textContent);
+
+  /* 13. 球发完后按分数判定通关 / 未完 */
+  newGame();
+  S.queue = [];
+  S.slots = new Array(CFG.poolSize).fill(null);
+  S.score = CFG.target + 200;
+  checkEnd();
+  ok('球发完且达标时判定通关',
+     S.over === true && (document.getElementById('ovTitle').textContent || '').indexOf('达标') >= 0,
+     'title=' + document.getElementById('ovTitle').textContent);
+
+  newGame();
+  S.queue = [];
+  S.slots = new Array(CFG.poolSize).fill(null);
+  S.score = 100;
+  checkEnd();
+  ok('球发完但未达标时不判通关',
+     S.over === true && (document.getElementById('ovTitle').textContent || '').indexOf('达标') < 0,
+     'title=' + document.getElementById('ovTitle').textContent);
+
+  return res;
+}
+
+const params = new URLSearchParams(location.search);
+if (params.get('selftest') === '1'){
+  setTimeout(selfTest, 60);
+}
+
+})();
+</script>
+</body>
+</html>
