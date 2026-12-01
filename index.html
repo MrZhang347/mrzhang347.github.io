@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>张乐山 · 作品集</title>
+<meta name="description" content="张乐山 — 北京电影学院智能影像工程。游戏内容设计 / 影像后期。">
+<style>
+  :root{
+    --bg:#0b0b0c;
+    --panel:#131315;
+    --line:#242427;
+    --ink:#ece9e4;
+    --mid:#a8a49e;
+    --dim:#6f6b66;
+    --accent:#c8a24a;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB",
+                "Microsoft YaHei",system-ui,sans-serif;
+    font-size:16px; line-height:1.75;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:inherit;text-decoration:none}
+
+  .wrap{max-width:960px;margin:0 auto;padding:0 28px}
+
+  /* ---------- 顶部导航 ---------- */
+  nav{
+    position:sticky;top:0;z-index:20;
+    backdrop-filter:blur(12px);
+    background:rgba(11,11,12,.82);
+    border-bottom:1px solid var(--line);
+  }
+  nav .wrap{display:flex;align-items:center;justify-content:space-between;height:56px}
+  .brand{font-weight:700;letter-spacing:.06em}
+  .navlinks{display:flex;gap:22px;font-size:14px;color:var(--mid)}
+  .navlinks a:hover{color:var(--ink)}
+  @media(max-width:620px){.navlinks{display:none}}
+
+  /* ---------- 首屏 ---------- */
+  header.hero{
+    min-height:82vh;display:flex;flex-direction:column;justify-content:center;
+    padding:90px 0 70px;
+  }
+  .hero .kicker{
+    font-size:13px;letter-spacing:.22em;color:var(--accent);
+    text-transform:uppercase;margin-bottom:18px;
+  }
+  .hero h1{
+    font-size:clamp(42px,8vw,78px);line-height:1.05;font-weight:800;
+    letter-spacing:.02em;margin-bottom:8px;
+  }
+  .hero .en{
+    font-size:clamp(14px,2.2vw,18px);letter-spacing:.32em;color:var(--dim);
+    text-transform:uppercase;margin-bottom:34px;
+  }
+  .hero p.lead{
+    max-width:620px;font-size:17px;color:var(--mid);margin-bottom:38px;
+  }
+  .hero p.lead b{color:var(--ink);font-weight:600}
+  .btns{display:flex;gap:14px;flex-wrap:wrap}
+  .btn{
+    padding:11px 22px;border:1px solid var(--line);border-radius:2px;
+    font-size:14px;letter-spacing:.04em;transition:.18s;
+  }
+  .btn:hover{border-color:var(--accent);color:var(--accent)}
+  .btn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+  .btn.primary:hover{background:var(--accent);border-color:var(--accent);color:#0b0b0c}
+
+  /* ---------- 区块 ---------- */
+  section{padding:64px 0;border-top:1px solid var(--line)}
+  .sec-head{display:flex;align-items:baseline;gap:16px;margin-bottom:34px}
+  .sec-head h2{font-size:13px;letter-spacing:.24em;text-transform:uppercase;color:var(--accent);font-weight:700}
+  .sec-head span{flex:1;height:1px;background:var(--line)}
+
+  /* ---------- 作品条目 ---------- */
+  .item{
+    display:grid;grid-template-columns:52px 1fr;gap:22px;
+    padding:26px 0;border-bottom:1px solid var(--line);
+  }
+  .item:last-child{border-bottom:none}
+  .item .idx{font-size:13px;color:var(--dim);padding-top:5px;font-variant-numeric:tabular-nums}
+  .item h3{font-size:20px;font-weight:700;letter-spacing:.01em;margin-bottom:4px}
+  .item .meta{
+    font-size:13px;color:var(--dim);letter-spacing:.04em;margin-bottom:12px;
+  }
+  .item .meta em{font-style:normal;color:var(--accent)}
+  .item p{color:var(--mid);font-size:15px;max-width:640px}
+  .item p b{color:var(--ink);font-weight:600}
+  .tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .tag{
+    font-size:12px;color:var(--mid);border:1px solid var(--line);
+    padding:3px 9px;border-radius:2px;letter-spacing:.03em;
+  }
+
+  /* ---------- 视频占位 ---------- */
+  .video-slot{
+    margin-top:14px;aspect-ratio:16/9;background:var(--panel);
+    border:1px solid var(--line);display:flex;align-items:center;justify-content:center;
+    color:var(--dim);font-size:13px;letter-spacing:.05em;
+  }
+  .video-slot iframe{width:100%;height:100%;border:0;display:block}
+
+  /* ---------- 关于 ---------- */
+  .about p{color:var(--mid);max-width:680px;margin-bottom:14px}
+  .about p b{color:var(--ink)}
+  .kv{display:grid;grid-template-columns:88px 1fr;gap:6px 18px;margin-top:26px;font-size:14px}
+  .kv dt{color:var(--dim)}
+  .kv dd{color:var(--mid)}
+  @media(max-width:620px){.kv{grid-template-columns:74px 1fr}}
+
+  /* ---------- 页脚 ---------- */
+  footer{padding:56px 0 40px;border-top:1px solid var(--line);color:var(--dim);font-size:13px}
+  footer .mail{color:var(--ink);border-bottom:1px solid var(--line);padding-bottom:1px}
+  footer .mail:hover{color:var(--accent);border-color:var(--accent)}
+  footer .row{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-top:14px}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <div class="brand">张乐山</div>
+    <div class="navlinks">
+      <a href="#game">游戏</a>
+      <a href="#visual">影像</a>
+      <a href="#writing">写作</a>
+      <a href="#about">关于</a>
+      <a href="#contact">联系</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="kicker">Portfolio · 2026</div>
+    <h1>张乐山</h1>
+    <div class="en">Leshan Zhang</div>
+    <p class="lead">
+      北京电影学院 · 智能影像工程。<br>
+      做 <b>游戏内容设计</b> 与 <b>影像后期</b>：写过 2 部 TRPG 模组、3 款上架桌游、
+      一套 20 章的游戏设计稿与可玩原型，也把 396 张扫描照片做成可实时驱动的数字人。
+    </p>
+    <div class="btns">
+      <a class="btn primary" href="#game">看作品</a>
+      <a class="btn" href="mailto:241111011@stu.bfa.edu.cn">联系我</a>
+    </div>
+  </div>
+</header>
+
+<!-- ================= 游戏 ================= -->
+<section id="game">
+  <div class="wrap">
+    <div class="sec-head"><h2>游戏设计</h2><span></span></div>
+
+    <div class="item">
+      <div class="idx">01</div>
+      <div>
+        <h3>TRPG 模组创作（2 部）</h3>
+        <div class="meta"><em>COC 7th</em> · 互动叙事 · 2024 起</div>
+        <p>
+          独立完成《不变的信念》全本创作；《施瓦茨霍恩堡的宴会》基于同名模组的世界观设定重写内容。
+          围绕角色动机与玩家目标设计任务触发、阶段目标、分支与结果反馈，以纸面原型（实际跑团）
+          验证引导与节奏，主持 <b>10+ 场</b>，按参与者反馈调整节点顺序与信息给法；
+          并带社团 <b>8 名成员</b>从零上手跑团。
+        </p>
+        <div class="tags"><span class="tag">互动叙事</span><span class="tag">任务流程</span><span class="tag">主持与引导</span></div>
+      </div>
+    </div>
+
+    <div class="item">
+      <div class="idx">02</div>
+      <div>
+        <h3>四边球场 · 消除类休闲游戏</h3>
+        <div class="meta">产品设计 · 原型开发 · 2026.08</div>
+        <p>
+          以「多球候选、未来预告、四边单球种卡槽、3–7 球自主消除」为核心循环，产出
+          <b>20 章设计稿与项目计划书</b>，含卡槽规则、数值与关卡难度曲线、12 周排期与预算口径；
+          并实现零依赖单文件网页原型，可直接运行验证操作手感与规则边界。
+        </p>
+        <div class="tags"><span class="tag">核心循环</span><span class="tag">数值设计</span><span class="tag">原型验证</span></div>
+        <!-- 原型链接：把下面注释打开并填入地址
+        <p style="margin-top:12px"><a class="btn" href="你的原型地址" target="_blank">试玩原型</a></p>
+        -->
+      </div>
+    </div>
+
+    <div class="item">
+      <div class="idx">03</div>
+      <div>
+        <h3>桌面游戏制作（3 款）</h3>
+        <div class="meta">产品经理 · 测试 · 校对 · 2024–2026</div>
+        <p>
+          《拼了！摸鱼儿》《小动物吃什么？》《桌游配件牌》——担任产品经理，负责开发推进、
+          玩法测试与内容校对。<b>三款产品均已在摩点平台上线销售。</b>
+        </p>
+        <div class="tags"><span class="tag">产品推进</span><span class="tag">玩法测试</span><span class="tag">已上架</span></div>
+        <!-- 摩点链接：把下面注释打开并填入地址
+        <p style="margin-top:12px"><a class="btn" href="摩点项目地址" target="_blank">摩点页面</a></p>
+        -->
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 影像 ================= -->
+<section id="visual">
+  <div class="wrap">
+    <div class="sec-head"><h2>影像与视觉</h2><span></span></div>
+
+    <div class="item">
+      <div class="idx">04</div>
+      <div>
+        <h3>数字人资产制作</h3>
+        <div class="meta">照片扫描 · 重建 · 表情绑定 · 2026.04–06</div>
+        <p>
+          <b>396 张 Canon CR3 原始照片</b>多视角采集（含表情采集），经 Agisoft Metashape 三维重建、
+          Faceform Wrap 重拓扑为四边面、ZBrush / Maya 精修；用 Substance Painter 绘制皮肤贴图，
+          制作 ARKit 标准表情 blendshape，输出可实时驱动的数字人资产。
+        </p>
+        <div class="tags"><span class="tag">摄影测量</span><span class="tag">重拓扑</span><span class="tag">ARKit</span></div>
+      </div>
+    </div>
+
+    <div class="item">
+      <div class="idx">05</div>
+      <div>
+        <h3>AI 短片《ROM 转储》</h3>
+        <div class="meta">剪辑 · 调色 · 2025.04–06</div>
+        <p>
+          将游戏录音实况改编为影视化剧本，完成 <b>40 分钟</b>素材的生成、整理与初剪，
+          建立工程命名与素材备份规范，降低后期返工成本。
+        </p>
+        <div class="tags"><span class="tag">剧本改编</span><span class="tag">剪辑</span><span class="tag">调色</span></div>
+        <!-- B站视频：把 BV 号填进 src 即可（两处 BV 号要一样）
+        <div class="video-slot">
+          <iframe src="//player.bilibili.com/player.html?bvid=BVXXXXXXXXXX&page=1&high_quality=1&danmaku=0"
+                  scrolling="no" allowfullscreen></iframe>
+        </div>
+        -->
+        <div class="video-slot">视频位 · 填入 B 站 BV 号后此处显示播放器</div>
+      </div>
+    </div>
+
+    <div class="item">
+      <div class="idx">06</div>
+      <div>
+        <h3>楼面光雕 · 建筑投影</h3>
+        <div class="meta">TouchDesigner · 视觉开发 · 创作中</div>
+        <p>
+          基于 TouchDesigner 制作建筑立面投影视觉，负责实时生成与现场调试。
+        </p>
+        <div class="tags"><span class="tag">TouchDesigner</span><span class="tag">投影映射</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 写作 ================= -->
+<section id="writing">
+  <div class="wrap">
+    <div class="sec-head"><h2>写作与分析</h2><span></span></div>
+
+    <div class="item">
+      <div class="idx">07</div>
+      <div>
+        <h3>《货币战争》设计拆解</h3>
+        <div class="meta">系统分析 · 独立完成 · 2026.11</div>
+        <p>
+          拆解《崩坏：星穹铁道》构筑玩法的节奏与卡池结构，指出「支配策略导致构筑坍缩」，
+          给出 6 条可执行改进；并区分「收集收敛」与「玩法坍缩」两种同质化——
+          前者是玩家优化的正常结果，后者才是设计失效。
+        </p>
+        <div class="tags"><span class="tag">系统拆解</span><span class="tag">经济模型</span><span class="tag">改进方案</span></div>
+        <!-- 长文链接：把拆解发到知乎/B站专栏后填这里
+        <p style="margin-top:12px"><a class="btn" href="文章地址" target="_blank">阅读全文</a></p>
+        -->
+      </div>
+    </div>
+
+    <div class="item">
+      <div class="idx">08</div>
+      <div>
+        <h3>课程论文 3 篇</h3>
+        <div class="meta">合计 13 页 / 1.35 万字 · 2025</div>
+        <p>
+          神话原型的现代重构（《盗梦空间》英雄历险结构分析）、「十七年」喜剧电影的叙事流变、
+          AI 与电影的未来节点——涵盖文本拆解、史学梳理与技术趋势推演。
+        </p>
+        <div class="tags"><span class="tag">叙事结构</span><span class="tag">史学</span><span class="tag">技术趋势</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 关于 ================= -->
+<section id="about">
+  <div class="wrap about">
+    <div class="sec-head"><h2>关于</h2><span></span></div>
+    <p>
+      北京电影学院智能影像工程在读。日常在「做内容」和「拆内容」之间来回：
+      做的时候关心<b>玩家/观众在每一分钟得到什么</b>，拆的时候关心<b>系统为什么让某一种解变成唯一解</b>。
+    </p>
+    <p>
+      长期玩并观察：《崩坏：星穹铁道》（活跃 1250 天）、《钢铁雄心 4》（580 小时）、
+      《绝地潜兵 2》（140 小时）；跑团方面主持 COC 7th，作为玩家玩 DND 5e。
+    </p>
+    <dl class="kv">
+      <dt>方向</dt><dd>游戏内容设计 · 影像后期</dd>
+      <dt>学校</dt><dd>北京电影学院 · 智能影像工程（2024–2028）</dd>
+      <dt>工具</dt><dd>Unreal Engine 5 / TouchDesigner / DaVinci Resolve / Photoshop / Blender</dd>
+      <dt>语言</dt><dd>中文（母语）· 英文（技术阅读）</dd>
+    </dl>
+  </div>
+</section>
+
+<!-- ================= 联系 ================= -->
+<footer id="contact">
+  <div class="wrap">
+    <div style="font-size:13px;letter-spacing:.22em;color:var(--accent);text-transform:uppercase;margin-bottom:14px">Contact</div>
+    <div style="font-size:22px;color:var(--ink);margin-bottom:18px">想聊聊？</div>
+    <a class="mail" href="mailto:241111011@stu.bfa.edu.cn">241111011@stu.bfa.edu.cn</a>
+    <div class="row">
+      <span>© 2026 张乐山 Leshan Zhang</span>
+      <span><a href="https://github.com/MrZhang347" target="_blank" rel="noopener">GitHub</a></span>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
