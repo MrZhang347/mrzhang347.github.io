@@ -97,6 +97,29 @@
     padding:3px 9px;border-radius:2px;letter-spacing:.03em;
   }
 
+  /* ---------- 模组结构卡 ---------- */
+  .modules{margin-top:20px;display:grid;gap:14px}
+  .mod{
+    background:var(--panel);border:1px solid var(--line);
+    padding:18px 20px;border-radius:2px;
+  }
+  .mod-head{
+    display:flex;align-items:baseline;justify-content:space-between;gap:12px;
+    flex-wrap:wrap;margin-bottom:6px;
+  }
+  .mod-head b{font-size:16px;color:var(--ink)}
+  .mod-head span{font-size:12px;color:var(--dim);letter-spacing:.04em}
+  .mod-desc{font-size:13.5px;color:var(--mid);margin-bottom:12px}
+  .mod-flow{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+  .mod-flow i{
+    font-style:normal;color:var(--dim);font-size:12px;
+  }
+  .mod-flow span{
+    font-size:12px;color:var(--mid);border:1px solid var(--line);
+    padding:3px 9px;border-radius:2px;white-space:nowrap;
+  }
+  .mod-flow span.key{color:var(--accent);border-color:rgba(200,162,74,.4)}
+
   /* ---------- 视频占位 ---------- */
   .video-slot{
     margin-top:14px;aspect-ratio:16/9;background:var(--panel);
@@ -169,6 +192,34 @@
           并带社团 <b>8 名成员</b>从零上手跑团。
         </p>
         <div class="tags"><span class="tag">互动叙事</span><span class="tag">任务流程</span><span class="tag">主持与引导</span></div>
+
+        <div class="modules">
+          <div class="mod">
+            <div class="mod-head"><b>《不变的信念》</b><span>36 页 · COC 7th · 独立完成</span></div>
+            <div class="mod-desc">
+              梦境双层结构：调查员在「现实」与「梦境」两层世界间往返，4 项原创机制约束玩家的行动成本——
+              <b>辨梦</b>（追忆与端详）、<b>崩溃值</b>（梦境何时塌）、<b>梦中死亡 = 现实死亡</b>、<b>梦化</b>。
+              13 名带阵营的 NPC 承载信息差。
+            </div>
+            <div class="mod-flow">
+              <span>缘起</span><i>→</i><span>关键事件</span><i>→</i><span>调查</span><i>→</i>
+              <span class="key">辨梦</span><i>→</i><span class="key">崩溃值累积</span><i>→</i><span>真相</span>
+            </div>
+          </div>
+
+          <div class="mod">
+            <div class="mod-head"><b>《施瓦茨霍恩堡的宴会》</b><span>20 页 · COC 7th · 基于同名模组设定重写</span></div>
+            <div class="mod-desc">
+              单场景密闭结构：以<b>时间线驱动</b>事件推进，用<b>线索网络</b>把玩家的调查路径收敛到核心冲突，
+              并为对立角色「屠夫」单独设计规则与数据，保证每轮压迫感可控。
+            </div>
+            <div class="mod-flow">
+              <span>开场触发</span><i>→</i><span>地窖</span><i>→</i><span class="key">线索链</span><i>→</i>
+              <span class="key">屠夫压迫</span><i>→</i><span>收束</span>
+            </div>
+          </div>
+        </div>
+        <p style="margin-top:12px;font-size:12px;color:var(--dim)">完整模组可在面谈时提供。</p>
       </div>
     </div>
 
@@ -197,9 +248,22 @@
           玩法测试与内容校对。<b>三款产品均已在摩点平台上线销售。</b>
         </p>
         <div class="tags"><span class="tag">产品推进</span><span class="tag">玩法测试</span><span class="tag">已上架</span></div>
-        <!-- 摩点链接：把下面注释打开并填入地址
-        <p style="margin-top:12px"><a class="btn" href="摩点项目地址" target="_blank">摩点页面</a></p>
-        -->
+        <div class="mod-desc" style="margin-top:14px;font-size:14px">
+          <div style="margin-bottom:4px">
+            《拼了！摸鱼儿》众筹 <b style="color:var(--accent)">¥74,447</b> · 目标 <b style="color:var(--accent)">1116%</b> 达成 · <b style="color:var(--accent)">511</b> 人支持 · 226 条评价好评率 100%
+          </div>
+          <div>
+            《小动物吃什么？》众筹 <b style="color:var(--accent)">¥3,106</b> · 目标 <b style="color:var(--accent)">310%</b> 达成 · <b style="color:var(--accent)">69</b> 人支持
+          </div>
+          <div style="margin-top:4px;color:var(--dim);font-size:13px">
+            《桌游配件牌》作为桌游设计辅助工具，已在摩点商城中上架销售。
+          </div>
+        </div>
+        <p style="margin-top:12px">
+          <a class="btn" href="https://zhongchou.modian.com/item/130529.html" target="_blank" rel="noopener">《拼了！摸鱼儿》摩点页 →</a>
+          <a class="btn" href="https://zhongchou.modian.com/item/146475.html" target="_blank" rel="noopener">《小动物吃什么？》摩点页 →</a>
+          <a class="btn" href="https://m.modian.com/product/54368665600.html" target="_blank" rel="noopener">《桌游配件牌》商城页 →</a>
+        </p>
       </div>
     </div>
   </div>
@@ -227,32 +291,18 @@
     <div class="item">
       <div class="idx">05</div>
       <div>
-        <h3>AI 短片《ROM 转储》</h3>
-        <div class="meta">剪辑 · 调色 · 2025.04–06</div>
+        <h3>AI 短片《ROM 转储》EP1</h3>
+        <div class="meta">剧本改编 · 剪辑 · 调色 · 2025.04–06</div>
         <p>
           将游戏录音实况改编为影视化剧本，完成 <b>40 分钟</b>素材的生成、整理与初剪，
-          建立工程命名与素材备份规范，降低后期返工成本。
+          建立工程命名与素材备份规范，降低后期返工成本。成片 EP1 时长 <b>18 分 52 秒</b>。
         </p>
         <div class="tags"><span class="tag">剧本改编</span><span class="tag">剪辑</span><span class="tag">调色</span></div>
-        <!-- B站视频：把 BV 号填进 src 即可（两处 BV 号要一样）
         <div class="video-slot">
-          <iframe src="//player.bilibili.com/player.html?bvid=BVXXXXXXXXXX&page=1&high_quality=1&danmaku=0"
-                  scrolling="no" allowfullscreen></iframe>
+          <iframe src="https://player.bilibili.com/player.html?bvid=BV1FKkazmEqM&page=1&high_quality=1&danmaku=0&autoplay=0"
+                  scrolling="no" frameborder="0" allowfullscreen></iframe>
         </div>
-        -->
-        <div class="video-slot">视频位 · 填入 B 站 BV 号后此处显示播放器</div>
-      </div>
-    </div>
-
-    <div class="item">
-      <div class="idx">06</div>
-      <div>
-        <h3>楼面光雕 · 建筑投影</h3>
-        <div class="meta">TouchDesigner · 视觉开发 · 创作中</div>
-        <p>
-          基于 TouchDesigner 制作建筑立面投影视觉，负责实时生成与现场调试。
-        </p>
-        <div class="tags"><span class="tag">TouchDesigner</span><span class="tag">投影映射</span></div>
+        <p style="margin-top:14px"><a class="btn" href="https://www.bilibili.com/video/BV1FKkazmEqM" target="_blank" rel="noopener">在 B 站看 →</a></p>
       </div>
     </div>
   </div>
@@ -264,7 +314,7 @@
     <div class="sec-head"><h2>写作与分析</h2><span></span></div>
 
     <div class="item">
-      <div class="idx">07</div>
+      <div class="idx">06</div>
       <div>
         <h3>《货币战争》设计拆解</h3>
         <div class="meta">系统分析 · 独立完成 · 2026.11</div>
@@ -281,7 +331,37 @@
     </div>
 
     <div class="item">
+      <div class="idx">07</div>
+      <div>
+        <h3>《钢铁雄心 4》国策树拆解</h3>
+        <div class="meta">系统分析 · 独立完成 · 2026.11</div>
+        <p>
+          国策树用「时间 + 1pp/天」替代现实政治成本，把国家战略抽象成点选式决策树。
+          批评它「不写实」其实是错位的——抽象本身没有问题，真问题是<b>抽象后内部不自洽</b>：
+          国策书里存在当时无法执行的经济改革。非史实路线大量套模板，说明考据深度让位于内容成本；
+          它真正的长寿依靠是 mod 生态，而不是官方国策深度。
+        </p>
+        <div class="tags"><span class="tag">抽象设计</span><span class="tag">成本模型</span><span class="tag">内容策略</span></div>
+      </div>
+    </div>
+
+    <div class="item">
       <div class="idx">08</div>
+      <div>
+        <h3>《绝地潜兵 2》任务解法拆解</h3>
+        <div class="meta">系统分析 · 独立完成 · 2026.11</div>
+        <p>
+          任务类型只有摧毁 / 回收 / 踞守三种，真正的设计在「怎么完成」：以任务式指挥
+          （Auftragstaktik）给玩家目标而不规定方法，配合共用 20 条命的低试错成本，
+          让枪械、轨道支援、撤退重来都成为合法解——因此这个游戏不存在可定义的最优解。
+          它证明任务设计可以只提供「容器」，把解法交给玩家。
+        </p>
+        <div class="tags"><span class="tag">解法空间</span><span class="tag">试错成本</span><span class="tag">自由度</span></div>
+      </div>
+    </div>
+
+    <div class="item">
+      <div class="idx">09</div>
       <div>
         <h3>课程论文 3 篇</h3>
         <div class="meta">合计 13 页 / 1.35 万字 · 2025</div>
